@@ -4,7 +4,10 @@ const { makeJsonGetRequest } = require("../shared/__shared");
 
 const assert = require("assert");
 const path = require("path");
-require("dotenv").config({ quiet: true, path: path.join(__dirname, "..", ".env") });
+require("dotenv").config({
+  quiet: true,
+  path: path.join(__dirname, "..", ".env"),
+});
 
 const JIRA_URL = process.env.JIRA_URL;
 const JIRA_API_TOKEN = process.env.JIRA_API_TOKEN;
@@ -18,7 +21,8 @@ async function main() {
     const response = await makeJsonGetRequest(url, JIRA_API_TOKEN);
     console.log(response);
   } catch (error) {
-    console.error(error.response?.data || error.message);
+    console.error(error.message);
+    process.exitCode = 1;
   }
 }
 

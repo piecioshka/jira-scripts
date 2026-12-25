@@ -53,7 +53,7 @@ new-jira-issue "Story title" -c "customfield_10000=value1" -c "customfield_10001
 - `-s, --title <text>` - Issue title/summary
 - `-d, --description <text>` - Issue description
 - `-a, --assignee <username>` - Assignee username
-- `-l, --labels <label1,label2>` - Comma-separated labels
+- `-l, --labels <label1,label2>` - Comma-separated labels (an empty value removes all labels)
 - `-c, --custom-field <key=val>` - Custom field as key=value (can be used multiple times)
 - `-t, --issue-type <type>` - Issue type
 

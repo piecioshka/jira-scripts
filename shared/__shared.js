@@ -5,7 +5,7 @@ const console = {
 };
 
 async function makeRequest(url, token, options) {
-  return await fetch(url, {
+  const response = await fetch(url, {
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: "application/json",
@@ -13,11 +13,27 @@ async function makeRequest(url, token, options) {
     },
     ...options,
   });
+  // fetch() rejects only on network failures, so HTTP errors need a check
+  if (!response.ok) {
+    const body = await response.text();
+    throw new Error(`${describeResponse(response, url, options)}\n${body}`);
+  }
+  return response;
+}
+
+function describeResponse(response, url, { method }) {
+  return `${method} ${url} responded with ${response.status} ${response.statusText}`.trim();
 }
 
 async function makeJsonRequest(url, token, options) {
   const response = await makeRequest(url, token, options);
-  return await response.json();
+  const body = await response.text();
+  try {
+    return JSON.parse(body);
+  } catch {
+    const summary = describeResponse(response, url, options);
+    throw new Error(`${summary}, but the body is not valid JSON`);
+  }
 }
 
 async function makeJsonPostRequest(url, token, payload) {
@@ -47,6 +63,7 @@ async function makePutRequest(url, token, payload) {
  * Parse custom fields from command line arguments
  * @param {string|string[]} customFieldInputs - Custom field input(s) in format "key=value"
  * @returns {Object} Object with custom field keys and values
+ * @throws {Error} When an input is not in format "key=value"
  */
 function parseCustomFields(customFieldInputs) {
   const customFields = /** @type {Record<string, string>} */ ({});
@@ -55,10 +72,13 @@ function parseCustomFields(customFieldInputs) {
       ? customFieldInputs
       : [customFieldInputs];
     inputs.forEach((input) => {
-      const parts = input.split("=");
-      if (parts.length === 2) {
-        customFields[parts[0]] = parts[1];
+      // Only the first "=" separates the key, the value may contain more
+      const separatorIndex = input.indexOf("=");
+      if (separatorIndex < 1) {
+        throw new Error(`Invalid custom field "${input}", expected key=value`);
       }
+      const key = input.slice(0, separatorIndex);
+      customFields[key] = input.slice(separatorIndex + 1);
     });
   }
   return customFields;

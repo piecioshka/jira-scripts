@@ -9,7 +9,7 @@
     "email": "piecioshka@gmail.com"
   },
   "scripts": {
-    "test": "node --check bin/*"
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "debug": "^4.4.3",

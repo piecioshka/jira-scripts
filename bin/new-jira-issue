@@ -3,7 +3,14 @@
 const minimist = require("minimist");
 
 const argv = minimist(process.argv.slice(2), {
-  string: ["description", "assignee", "labels", "issue-type"],
+  string: [
+    "_",
+    "description",
+    "assignee",
+    "labels",
+    "custom-field",
+    "issue-type",
+  ],
   default: {
     "issue-type": "Story",
   },
@@ -43,7 +50,10 @@ const {
 
 const path = require("path");
 const assert = require("assert");
-require("dotenv").config({ quiet: true, path: path.join(__dirname, "..", ".env") });
+require("dotenv").config({
+  quiet: true,
+  path: path.join(__dirname, "..", ".env"),
+});
 
 const JIRA_URL = process.env.JIRA_URL;
 const JIRA_API_TOKEN = process.env.JIRA_API_TOKEN;
@@ -64,7 +74,7 @@ assert(JIRA_PROJECT_KEY, "Missing JIRA_PROJECT_KEY in .env file");
  * @param param0
  * @returns {Promise<DTOCreateIssue>}
  */
-function createIssue({
+async function createIssue({
   title,
   description,
   assignee,
@@ -95,9 +105,9 @@ function createIssue({
 
   try {
     const url = `${JIRA_URL}/rest/api/2/issue`;
-    return makeJsonPostRequest(url, JIRA_API_TOKEN, payload);
+    return await makeJsonPostRequest(url, JIRA_API_TOKEN, payload);
   } catch (error) {
-    return Promise.reject(error.response?.data || error.message);
+    return Promise.reject(error.message);
   }
 }
 
@@ -121,6 +131,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error(error);
+  console.error(error.message ?? error);
   process.exit(1);
 });
