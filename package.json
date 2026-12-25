@@ -8,12 +8,20 @@
     "name": "Piotr Kowalski",
     "email": "piecioshka@gmail.com"
   },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "format": "prettier --write . \"bin/*\"",
+    "format:check": "prettier --check . \"bin/*\""
   },
   "dependencies": {
     "debug": "^4.4.3",
     "dotenv": "^16.6.1",
     "minimist": "^1.2.8"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
   }
 }

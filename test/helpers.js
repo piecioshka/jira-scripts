@@ -33,12 +33,13 @@ async function startFakeJira({ status = 200, body = "{}" } = {}) {
 /**
  * Run a script from `bin/` against the given Jira URL.
  */
-function runScript(name, args, jiraUrl) {
+function runScript(name, args, jiraUrl, extraEnv = {}) {
   const env = {
     ...process.env,
     JIRA_URL: jiraUrl,
     JIRA_API_TOKEN: "test-token",
     JIRA_PROJECT_KEY: "PROJ",
+    ...extraEnv,
   };
   delete env.DEBUG;
 

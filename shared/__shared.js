@@ -61,27 +61,30 @@ async function makePutRequest(url, token, payload) {
 
 /**
  * Parse custom fields from command line arguments
- * @param {string|string[]} customFieldInputs - Custom field input(s) in format "key=value"
- * @returns {Object} Object with custom field keys and values
- * @throws {Error} When an input is not in format "key=value"
+ * @param {string|string[]} [inputs] - "key=text" or "key:=json"
+ * @returns {Record<string, unknown>} Object with custom field keys and values
+ * @throws {Error} When an input has a wrong format
  */
-function parseCustomFields(customFieldInputs) {
-  const customFields = /** @type {Record<string, string>} */ ({});
-  if (customFieldInputs) {
-    const inputs = Array.isArray(customFieldInputs)
-      ? customFieldInputs
-      : [customFieldInputs];
-    inputs.forEach((input) => {
-      // Only the first "=" separates the key, the value may contain more
-      const separatorIndex = input.indexOf("=");
-      if (separatorIndex < 1) {
-        throw new Error(`Invalid custom field "${input}", expected key=value`);
-      }
-      const key = input.slice(0, separatorIndex);
-      customFields[key] = input.slice(separatorIndex + 1);
-    });
+function parseCustomFields(inputs = []) {
+  return Object.fromEntries([inputs].flat().map(parseCustomField));
+}
+
+function parseCustomField(input) {
+  // Only the first "=" separates the key, the value may contain more
+  const [, key, colon, value] = input.match(/^([^=]+?)(:?)=(.*)$/s) ?? [];
+  if (!key || key === ":") {
+    throw new Error(
+      `Invalid custom field "${input}", expected key=value or key:=json`,
+    );
   }
-  return customFields;
+  if (!colon) {
+    return [key, value];
+  }
+  try {
+    return [key, JSON.parse(value)];
+  } catch {
+    throw new Error(`Invalid JSON in custom field "${input}"`);
+  }
 }
 
 module.exports = {
