@@ -6,7 +6,7 @@
   "license": "MIT",
   "author": {
     "name": "Piotr Kowalski",
-    "email": "pkowalski@gmail.com"
+    "email": "piecioshka@gmail.com"
   },
   "scripts": {
     "test": "node --check bin/*"
